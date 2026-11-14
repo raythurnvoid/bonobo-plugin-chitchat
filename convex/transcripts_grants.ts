@@ -79,12 +79,12 @@ export function transcripts_get_error_code(error: unknown, message: string): cha
 }
 
 function transcripts_host_error(response: Awaited<ReturnType<typeof press_post>>, fallback: string) {
-	const failure = z.object({ message: z.string(), code: z.string().optional() }).safeParse(response.body);
+	const failure = z.object({ message: z.string(), errorCode: z.string().optional() }).safeParse(response.body);
 	const retryAfter = Number(response.retryAfter);
 	return new transcripts_HostError(
 		failure.success ? `${failure.data.message} (${response.status})` : `${fallback} (${response.status}).`,
 		response.status,
-		failure.success ? failure.data.code : undefined,
+		failure.success ? failure.data.errorCode : undefined,
 		response.retryAfter !== null && Number.isFinite(retryAfter) ? retryAfter * 1000 : null,
 	);
 }

@@ -391,13 +391,13 @@ export const sync = internalAction({
 						timeout(),
 					);
 					const page = snapshot_response.safeParse(answer.body);
-					if (answer.status === 409 && z.object({ code: z.literal("unavailable") }).safeParse(answer.body).success)
+					if (answer.status === 409 && z.object({ errorCode: z.literal("unavailable") }).safeParse(answer.body).success)
 						return { ready: false, progressed, needsLease: true };
 					if (answer.status === 410) {
-						const failure = z.object({ code: z.string() }).safeParse(answer.body);
+						const failure = z.object({ errorCode: z.string() }).safeParse(answer.body);
 						await ctx.runMutation(internal.access.restart_snapshot, {
 							installationId: installation._id,
-							revoked: failure.success && failure.data.code === "revoked",
+							revoked: failure.success && failure.data.errorCode === "revoked",
 						});
 						continue;
 					}
@@ -429,10 +429,10 @@ export const sync = internalAction({
 					timeout(),
 				);
 				if (answer.status === 410) {
-					const failure = z.object({ code: z.string() }).safeParse(answer.body);
+					const failure = z.object({ errorCode: z.string() }).safeParse(answer.body);
 					await ctx.runMutation(internal.access.restart_snapshot, {
 						installationId: installation._id,
-						revoked: failure.success && failure.data.code === "revoked",
+						revoked: failure.success && failure.data.errorCode === "revoked",
 					});
 					continue;
 				}

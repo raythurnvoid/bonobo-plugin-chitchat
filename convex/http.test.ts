@@ -85,7 +85,7 @@ async function setup() {
 			}
 			if (path === "/api/v1/plugins/members/list" && snapshot.status !== 200)
 				return Response.json(
-					{ code: "unavailable", message: "Installation is unavailable" },
+					{ message: "Installation is unavailable", errorCode: "unavailable" },
 					{ status: snapshot.status },
 				);
 			if (path === "/api/v1/plugins/members/list")
