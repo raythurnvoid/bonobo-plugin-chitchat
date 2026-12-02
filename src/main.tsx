@@ -1,7 +1,7 @@
 import { bonobo_connect } from "bonobo-plugin-sdk/frontend";
 import { createRoot } from "react-dom/client";
 import { App, ChatErrorBoundary } from "./app";
-import { ChatSessionProvider } from "./session";
+import { ChatSessionProvider, chitchat_backend } from "./session";
 import "./chitchat.css";
 
 function BootScreen(props: { message: string; isError?: boolean }) {
@@ -30,9 +30,16 @@ bonobo_connect().then(
 		if (client.context.kind === "page") {
 			document.title = client.context.pageTitle;
 		}
+		// A host missing from hosts.json has no Chitchat backend. Make no call at all, so its page
+		// token never reaches another host's backend.
+		const backend = chitchat_backend(client.apiOrigin);
+		if (!backend) {
+			root.render(<BootScreen message={`Chitchat has no backend for this host (${client.apiOrigin}).`} isError />);
+			return;
+		}
 		root.render(
 			<ChatErrorBoundary client={client}>
-				<ChatSessionProvider client={client}>
+				<ChatSessionProvider client={client} backend={backend}>
 					<App client={client} />
 				</ChatSessionProvider>
 			</ChatErrorBoundary>,

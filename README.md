@@ -121,7 +121,11 @@ The current development projects are separate:
 | Bonobo Senate | `grand-finch-267`            |
 | Chitchat      | `exuberant-hippopotamus-790` |
 
-Local frontend variables live in ignored `.env.local`; see `.env.example`. Build-time URLs must match the exact HTTPS and WSS origins declared in `bonobo.plugin.json`.
+The self-hosted Bonobo Senate dev backend (`https://dev-site.bonobo-senate.com`) has its own Chitchat backend in Docker. See [self-hosted/README.md](self-hosted/README.md).
+
+The page picks its backend from the Bonobo Senate host it runs in (`client.apiOrigin`). `src/hosts.json` maps each host origin to that host's Chitchat backend. A host that is not in the file gets an error and no call, so a page token never reaches another host's backend. `pnpm build:manifest` writes `uiOutboundOrigins` (HTTPS and WSS of each backend) from that file. The ignored `.env.local` is only for the Convex CLI; see `.env.example`.
+
+`serviceEventsUrl` names only the cloud backend, because the manifest has one notice URL. The self-hosted host blocks deliveries to it with `MCP_DENIED_HOSTS`, so self-hosted Chitchat learns access changes at its next login lease instead. Per-host notice URLs are planned before the first real user or production host.
 
 Set these secrets on the Chitchat deployment:
 

@@ -3,11 +3,23 @@ import { ConvexProvider, ConvexReactClient, useConvexConnectionState, useQuery }
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { z } from "zod";
 import { api } from "../convex/_generated/api";
+import hosts from "./hosts.json";
 
 const SYNCING_MESSAGE = "Getting the member list ready… Chitchat will open by itself.";
 
-function create_chat_connection(host: BonoboClient) {
-	const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL, { authRefreshTokenLeewaySeconds: 15 });
+type ChitchatBackend = { convexUrl: string; siteUrl: string };
+
+/**
+ * The Chitchat backend for a Bonobo Senate host, or `null` for a host this plugin does not know.
+ * Each host (the cloud deployment, the self-hosted dev backend) has its own Chitchat backend with
+ * its own members and secrets, so the page must never send one host's token to another host's backend.
+ */
+export function chitchat_backend(apiOrigin: string): ChitchatBackend | null {
+	return (hosts as Record<string, ChitchatBackend>)[new URL(apiOrigin).origin] ?? null;
+}
+
+function create_chat_connection(host: BonoboClient, backend: ChitchatBackend) {
+	const convex = new ConvexReactClient(backend.convexUrl, { authRefreshTokenLeewaySeconds: 15 });
 	let snapshot: {
 		phase: "connecting" | "ready" | "syncing" | "unavailable" | "denied";
 		message: string | null;
@@ -65,7 +77,7 @@ function create_chat_connection(host: BonoboClient) {
 			let syncingRetryMs: number | null = null;
 			try {
 				const pressToken = await host.getToken();
-				const url = `${import.meta.env.VITE_CONVEX_SITE_URL}/auth/lease`;
+				const url = `${backend.siteUrl}/auth/lease`;
 				const options = {
 					method: "POST",
 					redirect: "error",
@@ -182,8 +194,8 @@ function create_chat_connection(host: BonoboClient) {
 
 const ChatConnection = createContext<ReturnType<typeof create_chat_connection> | null>(null);
 
-export function ChatSessionProvider(props: { client: BonoboClient; children: ReactNode }) {
-	const [connection] = useState(() => create_chat_connection(props.client));
+export function ChatSessionProvider(props: { client: BonoboClient; backend: ChitchatBackend; children: ReactNode }) {
+	const [connection] = useState(() => create_chat_connection(props.client, props.backend));
 	useEffect(() => {
 		connection.start();
 		const reconnect = () => {

@@ -3,7 +3,9 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { useState, type ReactNode } from "react";
 import { getFunctionName, type FunctionReference } from "convex/server";
-import { ChatSessionProvider, use_chat_session } from "./session";
+import { ChatSessionProvider, chitchat_backend, use_chat_session } from "./session";
+
+const TEST_BACKEND = { convexUrl: "https://chat.test", siteUrl: "https://chat.test" };
 
 const connection = vi.hoisted(() => ({
 	fetchToken: null as null | ((args: { forceRefreshToken: boolean }) => Promise<string | null>),
@@ -58,14 +60,11 @@ function Probe() {
 beforeEach(() => {
 	connection.connected = true;
 	connection.fetchToken = null;
-	vi.stubEnv("VITE_CONVEX_URL", "https://chat.test");
-	vi.stubEnv("VITE_CONVEX_SITE_URL", "https://chat.test");
 });
 afterEach(() => {
 	cleanup();
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
-	vi.unstubAllEnvs();
 	vi.restoreAllMocks();
 });
 
@@ -81,7 +80,7 @@ describe("ChatSessionProvider", () => {
 			);
 		vi.stubGlobal("fetch", fetchMock);
 		render(
-			<ChatSessionProvider client={{ getToken, refreshToken } as unknown as BonoboClient}>
+			<ChatSessionProvider client={{ getToken, refreshToken } as unknown as BonoboClient} backend={TEST_BACKEND}>
 				<Probe />
 			</ChatSessionProvider>,
 		);
@@ -103,7 +102,7 @@ describe("ChatSessionProvider", () => {
 				),
 		);
 		render(
-			<ChatSessionProvider client={{ getToken, refreshToken } as unknown as BonoboClient}>
+			<ChatSessionProvider client={{ getToken, refreshToken } as unknown as BonoboClient} backend={TEST_BACKEND}>
 				<Probe />
 			</ChatSessionProvider>,
 		);
@@ -124,7 +123,10 @@ describe("ChatSessionProvider", () => {
 			);
 		vi.stubGlobal("fetch", fetchMock);
 		render(
-			<ChatSessionProvider client={{ getToken: async () => "plu_current" } as unknown as BonoboClient}>
+			<ChatSessionProvider
+				client={{ getToken: async () => "plu_current" } as unknown as BonoboClient}
+				backend={TEST_BACKEND}
+			>
 				<Probe />
 			</ChatSessionProvider>,
 		);
@@ -144,7 +146,10 @@ describe("ChatSessionProvider", () => {
 			);
 		vi.stubGlobal("fetch", fetchMock);
 		render(
-			<ChatSessionProvider client={{ getToken: async () => "plu_current" } as unknown as BonoboClient}>
+			<ChatSessionProvider
+				client={{ getToken: async () => "plu_current" } as unknown as BonoboClient}
+				backend={TEST_BACKEND}
+			>
 				<Probe />
 			</ChatSessionProvider>,
 		);
@@ -172,7 +177,10 @@ describe("ChatSessionProvider", () => {
 				),
 		);
 		render(
-			<ChatSessionProvider client={{ getToken: async () => "plu_current" } as unknown as BonoboClient}>
+			<ChatSessionProvider
+				client={{ getToken: async () => "plu_current" } as unknown as BonoboClient}
+				backend={TEST_BACKEND}
+			>
 				<Probe />
 			</ChatSessionProvider>,
 		);
@@ -190,7 +198,10 @@ describe("ChatSessionProvider", () => {
 				.mockResolvedValue(Response.json({ jwt: "signed-token", expiresAt: Date.now() + 30_000, validForMs: 30_000 })),
 		);
 		render(
-			<ChatSessionProvider client={{ getToken: async () => "plu_current" } as unknown as BonoboClient}>
+			<ChatSessionProvider
+				client={{ getToken: async () => "plu_current" } as unknown as BonoboClient}
+				backend={TEST_BACKEND}
+			>
 				<Probe />
 			</ChatSessionProvider>,
 		);
@@ -211,7 +222,10 @@ describe("ChatSessionProvider", () => {
 				.mockResolvedValue(Response.json({ jwt: "signed-token", expiresAt: Date.now() + 30_000, validForMs: 30_000 })),
 		);
 		render(
-			<ChatSessionProvider client={{ getToken: async () => "plu_current" } as unknown as BonoboClient}>
+			<ChatSessionProvider
+				client={{ getToken: async () => "plu_current" } as unknown as BonoboClient}
+				backend={TEST_BACKEND}
+			>
 				<Probe />
 			</ChatSessionProvider>,
 		);
@@ -219,5 +233,17 @@ describe("ChatSessionProvider", () => {
 		now = 30_001;
 		fireEvent.click(button);
 		expect(screen.getByText("Blocked")).toBeTruthy();
+	});
+});
+
+describe("chitchat_backend", () => {
+	test("maps each known host to its own backend and refuses an unknown host", () => {
+		expect(chitchat_backend("https://grand-finch-267.convex.site")?.siteUrl).toBe(
+			"https://exuberant-hippopotamus-790.convex.site",
+		);
+		expect(chitchat_backend("https://dev-site.bonobo-senate.com/")?.convexUrl).toBe(
+			"https://dev-chitchat-api.bonobo-senate.com",
+		);
+		expect(chitchat_backend("https://other-host.example")).toBeNull();
 	});
 });

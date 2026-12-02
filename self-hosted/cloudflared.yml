@@ -1,0 +1,7 @@
+# Ingress for the Cloudflare tunnel bonobo-chitchat-dev. "backend" is the compose service name.
+ingress:
+  - hostname: dev-chitchat-api.bonobo-senate.com
+    service: http://backend:3210
+  - hostname: dev-chitchat-site.bonobo-senate.com
+    service: http://backend:3211
+  - service: http_status:404

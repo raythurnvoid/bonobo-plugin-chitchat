@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Syncs bonobo.plugin.json's files[] hashes, package.json, and dist/bonobo.plugin.json.
+// Syncs bonobo.plugin.json's files[] hashes and uiOutboundOrigins, package.json, and dist/bonobo.plugin.json.
 //
 // bonobo.plugin.json at the repository root is the single source of truth. Every
 // files[] entry's sha256/bytes is recomputed from the file on disk (paths are
@@ -121,6 +121,31 @@ for (const file of manifest.files) {
 	manifestText = replaceJsonValue(manifestText, anchorPattern, "sha256", JSON.stringify(sha256), context);
 	manifestText = replaceJsonValue(manifestText, anchorPattern, "bytes", String(fileBytes.byteLength), context);
 }
+
+// Manifest: write uiOutboundOrigins from src/hosts.json. The page talks to the Chitchat backend of
+// the host it runs in, and one published version serves every host, so the page may reach each of
+// those backends (HTTPS and the Convex WebSocket) and nothing else.
+let hosts;
+try {
+	hosts = JSON.parse(readText("src/hosts.json"));
+} catch {
+	fail('Cannot parse "src/hosts.json"');
+}
+const uiOutboundOrigins = new Set();
+for (const backend of Object.values(hosts)) {
+	uiOutboundOrigins.add(backend.convexUrl);
+	uiOutboundOrigins.add(backend.siteUrl);
+	uiOutboundOrigins.add(backend.convexUrl.replace(/^https:/, "wss:"));
+}
+const originsJson = [...uiOutboundOrigins]
+	.sort()
+	.map((origin) => `\t\t${JSON.stringify(origin)}`)
+	.join(",\n");
+const originsPattern = /("uiOutboundOrigins"\s*:\s*)\[[^\]]*\]/;
+if (!originsPattern.test(manifestText)) {
+	fail('Cannot find "uiOutboundOrigins" in "bonobo.plugin.json"');
+}
+manifestText = manifestText.replace(originsPattern, `$1[\n${originsJson}\n\t]`);
 writeIfChanged("bonobo.plugin.json", originalManifestText, manifestText);
 
 // package.json: sync the top-level version.

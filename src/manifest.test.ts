@@ -73,9 +73,13 @@ describe("bonobo.plugin.json", () => {
 		expect(manifest.outboundOrigins).toEqual([]);
 		expect("secrets" in manifest).toBe(false);
 		expect("fileViews" in manifest).toBe(false);
+		// scripts/build-manifest.mjs writes this list from src/hosts.json: each host's backend.
 		expect(manifest.uiOutboundOrigins).toEqual([
+			"https://dev-chitchat-api.bonobo-senate.com",
+			"https://dev-chitchat-site.bonobo-senate.com",
 			"https://exuberant-hippopotamus-790.convex.cloud",
 			"https://exuberant-hippopotamus-790.convex.site",
+			"wss://dev-chitchat-api.bonobo-senate.com",
 			"wss://exuberant-hippopotamus-790.convex.cloud",
 		]);
 	});
