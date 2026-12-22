@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"name": "chitchat",
 	"displayName": "Chitchat",
-	"version": "0.8.16",
+	"version": "0.8.17",
 	"description": "Team chat inside Bonobo Senate. Use your Bonobo Senate account and workspace with channels, threads, reactions, file attachments, unread and mention badges, and activity views. Chitchat has its own Convex database and live connections. A connected service keeps Markdown transcript copies in Bonobo Senate Files with current sharing and write permissions.",
 	"compatibility": {
 		"bonoboPluginRuntime": "1"
@@ -33,8 +33,11 @@
 		"https://dev-chitchat-site.bonobo-senate.com",
 		"https://exuberant-hippopotamus-790.convex.cloud",
 		"https://exuberant-hippopotamus-790.convex.site",
+		"https://laptop-rt0-chitchat-api.bonobo-senate.com",
+		"https://laptop-rt0-chitchat-site.bonobo-senate.com",
 		"wss://dev-chitchat-api.bonobo-senate.com",
-		"wss://exuberant-hippopotamus-790.convex.cloud"
+		"wss://exuberant-hippopotamus-790.convex.cloud",
+		"wss://laptop-rt0-chitchat-api.bonobo-senate.com"
 	],
 	"serviceEventsUrl": "https://exuberant-hippopotamus-790.convex.site/bonobo/access-events",
 	"files": [
@@ -46,8 +49,8 @@
 		},
 		{
 			"path": "dist/frontend/assets/index.js",
-			"sha256": "sha256:10b903e9962ad97515b9620ee30f07e9769c4572e3bdfe54617ba4f82b2b9709",
-			"bytes": 891860,
+			"sha256": "sha256:54e41b99404f36cc8f37701109b5d622025c9eea4492fae79e258ac005226d83",
+			"bytes": 892047,
 			"contentType": "application/javascript"
 		},
 		{

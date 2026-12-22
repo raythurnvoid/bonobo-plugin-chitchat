@@ -22,8 +22,10 @@ services:
       - INSTANCE_NAME=${INSTANCE_NAME:?set INSTANCE_NAME in .env.self-hosted.local}
       # Required: the backend is public through the tunnel, and the built-in default secret is publicly known.
       - INSTANCE_SECRET=${INSTANCE_SECRET:?set INSTANCE_SECRET in .env.self-hosted.local}
-      - CONVEX_CLOUD_ORIGIN=https://dev-chitchat-api.bonobo-senate.com
-      - CONVEX_SITE_ORIGIN=https://dev-chitchat-site.bonobo-senate.com
+      # Public URLs of this PC. The defaults are the first PC's. Any other PC sets both names in
+      # .env.self-hosted.local.
+      - CONVEX_CLOUD_ORIGIN=${CHITCHAT_API_URL:-https://dev-chitchat-api.bonobo-senate.com}
+      - CONVEX_SITE_ORIGIN=${CHITCHAT_SITE_URL:-https://dev-chitchat-site.bonobo-senate.com}
       - DISABLE_BEACON=true
       - RUST_LOG=info
     healthcheck:
@@ -35,7 +37,7 @@ services:
     cpus: 1
     mem_limit: 96m
     image: cloudflare/cloudflared:2026.11.2
-    # The ingress rules are in cloudflared.yml. The token picks the tunnel (bonobo-chitchat-dev).
+    # The ingress rules are in cloudflared.yml. The token picks this PC's tunnel.
     command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
     environment:
       - TUNNEL_TOKEN=${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env.self-hosted.local}

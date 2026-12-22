@@ -79,8 +79,11 @@ describe("bonobo.plugin.json", () => {
 			"https://dev-chitchat-site.bonobo-senate.com",
 			"https://exuberant-hippopotamus-790.convex.cloud",
 			"https://exuberant-hippopotamus-790.convex.site",
+			"https://laptop-rt0-chitchat-api.bonobo-senate.com",
+			"https://laptop-rt0-chitchat-site.bonobo-senate.com",
 			"wss://dev-chitchat-api.bonobo-senate.com",
 			"wss://exuberant-hippopotamus-790.convex.cloud",
+			"wss://laptop-rt0-chitchat-api.bonobo-senate.com",
 		]);
 	});
 

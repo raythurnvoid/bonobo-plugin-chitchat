@@ -1,7 +1,13 @@
-# Ingress for the Cloudflare tunnel bonobo-chitchat-dev. "backend" is the compose service name.
+# Ingress for the Cloudflare tunnel of each PC (first PC: bonobo-chitchat-dev, laptop rt0:
+# bonobo-chitchat-laptop-rt0). The DNS records of a PC point only at its own tunnel.
+# "backend" is the compose service name.
 ingress:
   - hostname: dev-chitchat-api.bonobo-senate.com
     service: http://backend:3210
   - hostname: dev-chitchat-site.bonobo-senate.com
+    service: http://backend:3211
+  - hostname: laptop-rt0-chitchat-api.bonobo-senate.com
+    service: http://backend:3210
+  - hostname: laptop-rt0-chitchat-site.bonobo-senate.com
     service: http://backend:3211
   - service: http_status:404

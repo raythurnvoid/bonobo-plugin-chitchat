@@ -6,5 +6,9 @@
 	"https://dev-site.bonobo-senate.com": {
 		"convexUrl": "https://dev-chitchat-api.bonobo-senate.com",
 		"siteUrl": "https://dev-chitchat-site.bonobo-senate.com"
+	},
+	"https://laptop-rt0-site.bonobo-senate.com": {
+		"convexUrl": "https://laptop-rt0-chitchat-api.bonobo-senate.com",
+		"siteUrl": "https://laptop-rt0-chitchat-site.bonobo-senate.com"
 	}
 }

@@ -19831,6 +19831,10 @@ var q2 = {
 			convexUrl: "https://dev-chitchat-api.bonobo-senate.com",
 			siteUrl: "https://dev-chitchat-site.bonobo-senate.com",
 		},
+		"https://laptop-rt0-site.bonobo-senate.com": {
+			convexUrl: "https://laptop-rt0-chitchat-api.bonobo-senate.com",
+			siteUrl: "https://laptop-rt0-chitchat-site.bonobo-senate.com",
+		},
 	},
 	L2 = "Getting the member list ready… Chitchat will open by itself.";
 function U2(e) {

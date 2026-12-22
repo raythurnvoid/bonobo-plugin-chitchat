@@ -9,7 +9,9 @@ This is the Chitchat backend for the self-hosted Bonobo Senate dev backend (`htt
 | Docker volume | `bonobo-chitchat-convex-data` |
 | Secrets file | `.env.self-hosted.local` in the repo root (ignored by git) |
 
-The page finds this backend through `src/hosts.json`, by the host it runs in. One published plugin version serves both hosts.
+The page finds this backend through `src/hosts.json`, by the host it runs in. One published plugin version serves every host.
+
+The table shows the first PC. The laptop rt0 uses the tunnel `bonobo-chitchat-laptop-rt0` with `https://laptop-rt0-chitchat-api.bonobo-senate.com` and `https://laptop-rt0-chitchat-site.bonobo-senate.com`, for the host `https://laptop-rt0-site.bonobo-senate.com`. Its `.env.self-hosted.local` sets `CHITCHAT_API_URL` and `CHITCHAT_SITE_URL`. The compose file uses the first PC's names when they are missing.
 
 ## Start and stop
 
