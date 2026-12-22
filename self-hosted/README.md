@@ -6,12 +6,13 @@ This is the Chitchat backend for the self-hosted Bonobo Senate dev backend (`htt
 | --- | --- |
 | Backend ports (this PC only) | `127.0.0.1:3220` (API), `127.0.0.1:3221` (HTTP actions) |
 | Public hosts (Cloudflare tunnel `bonobo-chitchat-dev`) | `https://dev-chitchat-api.bonobo-senate.com`, `https://dev-chitchat-site.bonobo-senate.com` |
+| Public hosts of the laptop rt0 (tunnel `bonobo-chitchat-laptop-rt0`) | `https://laptop-rt0-chitchat-api.bonobo-senate.com`, `https://laptop-rt0-chitchat-site.bonobo-senate.com` |
 | Docker volume | `bonobo-chitchat-convex-data` |
 | Secrets file | `.env.self-hosted.local` in the repo root (ignored by git) |
 
 The page finds this backend through `src/hosts.json`, by the host it runs in. One published plugin version serves every host.
 
-The table shows the first PC. The laptop rt0 uses the tunnel `bonobo-chitchat-laptop-rt0` with `https://laptop-rt0-chitchat-api.bonobo-senate.com` and `https://laptop-rt0-chitchat-site.bonobo-senate.com`, for the host `https://laptop-rt0-site.bonobo-senate.com`. Its `.env.self-hosted.local` sets `CHITCHAT_API_URL` and `CHITCHAT_SITE_URL`. The compose file uses the first PC's names when they are missing.
+On the laptop, `.env.self-hosted.local` must set `CHITCHAT_API_URL` and `CHITCHAT_SITE_URL`. Without them, the compose file uses the first PC's hosts.
 
 ## Start and stop
 
