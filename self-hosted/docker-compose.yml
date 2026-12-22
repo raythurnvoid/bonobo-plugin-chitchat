@@ -28,6 +28,18 @@ services:
       - CONVEX_SITE_ORIGIN=${CHITCHAT_SITE_URL:-https://dev-chitchat-site.bonobo-senate.com}
       - DISABLE_BEACON=true
       - RUST_LOG=info
+      # Each function worker keeps its own JS heap, about 25 MB. The default pool of 300 workers fills the
+      # memory limit above with two open pages. Queries then take longer than the time limit of 1 second,
+      # and the page breaks. 8 workers stay near 300 MB.
+      - MAX_ISOLATE_WORKERS=8
+      # How long a call may wait for a free worker while the queue is busy (default 200 ms). When many
+      # pages ask at once, for example after a restart, calls failed with 200 ms: "Too many concurrent
+      # requests". The wait does not count toward the time limit.
+      - ISOLATE_QUEUE_CONGESTED_TIMEOUT_MS=5000
+      # An action keeps its worker while it waits for its own queries and mutations. Pages that renew their
+      # access at the same moment held all 8 workers, and the chat stopped for 5 seconds. Keep this number
+      # below the worker number, so some workers stay free for queries and mutations.
+      - APPLICATION_MAX_CONCURRENT_V8_ACTIONS=6
     healthcheck:
       test: curl -f http://localhost:3210/version
       interval: 5s

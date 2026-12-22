@@ -1,7 +1,12 @@
 # Ingress for the Cloudflare tunnel of each PC (first PC: bonobo-chitchat-dev, laptop rt0:
 # bonobo-chitchat-laptop-rt0). The DNS records of a PC point only at its own tunnel.
 # "backend" is the compose service name.
+# Restart the tunnel container after a change in this file: "up -d" does not do it.
 ingress:
+  # The counters of the backend need no login. Keep this rule first: it closes the page on every public host.
+  # Read the page on 127.0.0.1.
+  - path: ^/metrics$
+    service: http_status:404
   - hostname: dev-chitchat-api.bonobo-senate.com
     service: http://backend:3210
   - hostname: dev-chitchat-site.bonobo-senate.com
